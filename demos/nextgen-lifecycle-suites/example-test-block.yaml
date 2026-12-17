@@ -1,0 +1,24 @@
+# ILLUSTRATIVE ONLY — not wired into ci-operator/config/ (that requires prowgen
+# regeneration of the corresponding prow job YAMLs). This shows the exact `tests:`
+# entry you would add to
+#   ci-operator/config/openshift/origin/openshift-origin-main.yaml
+# to run a next-gen lifecycle suite, per openshift/enhancements#2080.
+#
+# This is the "candidate" validation job: non-gating (always_run: false,
+# optional: true), running the new candidate-01 shard alongside the existing
+# jobs, exactly as the enhancement's rollout describes. Note the job NAME is new
+# but existing job names are left unchanged.
+- always_run: false
+  as: e2e-gcp-ovn-candidate
+  optional: true
+  steps:
+    cluster_profile: openshift-org-gcp
+    env:
+      # The only new wiring: point the run at the lifecycle suite instead of the
+      # flat openshift/conformance/parallel. The suite is registered in origin
+      # (pkg/testsuites/standard_suites.go) and selects its tests by label.
+      TEST_SUITE: openshift/conformance/parallel/candidate-01
+    observers:
+      enable:
+      - observers-resource-watch
+    workflow: openshift-e2e-gcp-ovn
